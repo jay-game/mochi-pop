@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<!--
+  =============================================================================
+  MOCHI POP! (もちぽっぷ)
+  Copyright © 2026 ジェイ. All Rights Reserved.
+  =============================================================================
+-->
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MOCHI POP!（もちぽっぷ）</title>
+
+  <!-- OGP / X (Twitter) Share Meta Tags -->
+  <meta property="og:title" content="MOCHI POP!（もちぽっぷ）" />
+  <meta property="og:description" content="言葉がいらない、子どもから大人まで楽しめるもち合体パズル！同じもちをくっつけて「おうさまもち」を目指そう！" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MOCHI POP!（もちぽっぷ）" />
+  <meta name="twitter:description" content="同じもちをくっつけて大きくしよう！虹色のFEVER STARで大逆転できるパズルゲーム🍡✨" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=M+PLUS+Rounded+1c:wght@700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-top: #FFF6E5;
+      --bg-mid: #FFEFF7;
+      --bg-bottom: #E3F6FF;
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --card-border: #FFFFFF;
+      --text-main: #4A3B5C;
+      --text-soft: #85739C;
+      --accent-pink: #FF6B9D;
+      --accent-yellow: #FFD147;
+      --accent-mint: #4ED99C;
+      --accent-blue: #54C6FF;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Fredoka', 'M PLUS Rounded 1c', sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    /* Decorative floating background circles */
+    .bg-bubbles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .bg-bubble {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.36;
+      animation: floatBubble 12s ease-in-out infinite;
+    }
+    @keyframes floatBubble {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-18px) scale(1.06); }
+    }
+
+    /* Main responsive vertical container */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      max-height: 880px;
+      padding: 8px 12px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    /* Top HUD */
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .brand-score {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .stat-pill {
+      background: var(--card-bg);
+      border: 2.5px solid var(--card-border);
+      border-radius: 16px;
+      padding: 4px 10px;
+      box-shadow: 0 4px 12px rgba(74, 59, 92, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 72px;
+    }
+    .stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+    .stat-value {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.15;
+    }
+    .stat-pill.best .stat-value {
+      color: #E88A1A;
+    }
+
+    .next-pill {
+      background: var(--card-bg);
+      border: 2.5px solid var(--card-border);
+      border-radius: 16px;
+      padding: 3px 9px;
+      box-shadow: 0 4px 12px rgba(74, 59, 92, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .next-canvas {
+      width: 32px;
+      height: 32px;
+      display: block;
+    }
+
+    .icon-btns {
+      display: flex;
+      gap: 5px;
+    }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      border: 2.5px solid #FFFFFF;
+      background: var(--card-bg);
+      color: var(--text-main);
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(74, 59, 92, 0.1);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .icon-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(74, 59, 92, 0.1);
+    }
+
+    /* Fever Gauge Row */
+    .fever-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .fever-track {
+      position: relative;
+      flex: 1;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 2.5px solid #FFFFFF;
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: inset 0 2px 5px rgba(74, 59, 92, 0.08);
+    }
+    .fever-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #FF7EB6, #FFD147, #6CE89B, #54C6FF, #B983FF);
+      background-size: 200% 100%;
+      animation: rainbowShift 2.2s linear infinite;
+      transition: width 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes rainbowShift {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    .fever-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-main);
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.95);
+      pointer-events: none;
+    }
+
+    .fever-btn {
+      border: 2.5px solid #FFFFFF;
+      border-radius: 999px;
+      padding: 4px 12px;
+      height: 30px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: #C9BED6;
+      cursor: not-allowed;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 3px 0 rgba(74, 59, 92, 0.12);
+      transition: transform 0.12s ease, background 0.2s ease;
+      white-space: nowrap;
+    }
+    .fever-btn.ready {
+      cursor: pointer;
+      background: linear-gradient(135deg, #FF6B9D, #FFB830, #54C6FF);
+      background-size: 200% 200%;
+      animation: rainbowShift 1.5s linear infinite, pulseBtn 0.85s ease-in-out infinite;
+      box-shadow: 0 4px 14px rgba(255, 107, 157, 0.45), 0 3px 0 rgba(168, 56, 98, 0.35);
+    }
+    .fever-btn.ready:active {
+      transform: scale(0.95) translateY(2px);
+    }
+    @keyframes pulseBtn {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    /* Game Jar Container */
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .jar-frame {
+      position: relative;
+      height: 100%;
+      max-width: 100%;
+      aspect-ratio: 360 / 520;
+      border-radius: 26px 26px 32px 32px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.9) 100%);
+      border: 5px solid #FFFFFF;
+      box-shadow:
+        0 14px 32px rgba(74, 59, 92, 0.14),
+        inset 0 0 0 3px rgba(186, 224, 255, 0.45),
+        inset 0 -10px 24px rgba(255, 214, 165, 0.28);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .jar-frame::before {
+      content: "";
+      position: absolute;
+      top: 12px;
+      left: 10px;
+      width: 10px;
+      height: 40%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.75), rgba(255,255,255,0));
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    #gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* Bottom Evolution Strip + Copyright */
+    .footer-area {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .evo-strip-wrap {
+      background: var(--card-bg);
+      border: 2.5px solid #FFFFFF;
+      border-radius: 16px;
+      padding: 3px 6px;
+      box-shadow: 0 4px 12px rgba(74, 59, 92, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #evoCanvas {
+      width: 100%;
+      height: 34px;
+      display: block;
+    }
+    .copyright-bar {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-soft);
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+      padding-bottom: 2px;
+    }
+
+    /* Overlays (Start & Game Over) */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: rgba(255, 248, 252, 0.88);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      text-align: center;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .logo-title {
+      font-size: clamp(32px, 8vw, 42px);
+      font-weight: 700;
+      line-height: 1.05;
+      margin: 0 0 4px;
+      background: linear-gradient(135deg, #FF5E9C 0%, #FF9F43 45%, #38BDF8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 0 rgba(255, 255, 255, 0.95));
+    }
+    .logo-sub {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-soft);
+      margin-bottom: 16px;
+      letter-spacing: 0.12em;
+    }
+
+    /* Visual 3-step icon diagram (Zero language barrier) */
+    .how-to-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 22px;
+      width: 100%;
+    }
+    .how-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 10px 6px;
+      flex: 1;
+      box-shadow: 0 6px 16px rgba(74, 59, 92, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .how-icon {
+      font-size: 23px;
+      line-height: 1;
+    }
+    .how-arrow {
+      font-size: 16px;
+      color: #FFB2C9;
+      font-weight: 700;
+    }
+
+    .primary-btn {
+      border: 3px solid #FFFFFF;
+      border-radius: 999px;
+      padding: 13px 36px;
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #FF6B9D 0%, #FF9654 100%);
+      box-shadow: 0 8px 20px rgba(255, 107, 157, 0.38), 0 5px 0 #D94B7A;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      width: 100%;
+      max-width: 240px;
+    }
+    .primary-btn:hover {
+      transform: translateY(-2px);
+    }
+    .primary-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 4px 10px rgba(255, 107, 157, 0.35), 0 2px 0 #D94B7A;
+    }
+
+    /* X (Twitter) Share Button */
+    .x-share-btn {
+      border: 3px solid #FFFFFF;
+      border-radius: 999px;
+      padding: 11px 22px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: #0F1419;
+      box-shadow: 0 6px 16px rgba(15, 20, 25, 0.25), 0 4px 0 #333B42;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 240px;
+      text-decoration: none;
+    }
+    .x-share-btn:hover {
+      background: #272C30;
+      transform: translateY(-2px);
+    }
+    .x-share-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 6px rgba(15, 20, 25, 0.25), 0 1px 0 #333B42;
+    }
+
+    /* Game Over Modal Card */
+    .modal-card {
+      background: #FFFFFF;
+      border: 4px solid #FFF2F7;
+      border-radius: 26px;
+      padding: 18px 18px 20px;
+      width: 100%;
+      max-width: 310px;
+      box-shadow: 0 18px 40px rgba(74, 59, 92, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .new-best-badge {
+      background: linear-gradient(135deg, #FFD147, #FF8E3C);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.08em;
+      box-shadow: 0 4px 10px rgba(255, 158, 60, 0.35);
+      display: none;
+    }
+    .new-best-badge.show {
+      display: inline-block;
+      animation: pulseBtn 1s ease-in-out infinite;
+    }
+    .score-summary-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 14px;
+    }
+    .final-score-num {
+      font-size: 40px;
+      font-weight: 700;
+      color: var(--accent-pink);
+      line-height: 1;
+    }
+    .final-best-sub {
+      font-size: 13px;
+      font-weight: 700;
+      color: #E88A1A;
+      background: #FFF6E0;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .best-mochi-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #FFF8EC;
+      border-radius: 16px;
+      padding: 6px 14px;
+      width: 100%;
+      justify-content: center;
+    }
+    #bestMochiCanvas {
+      width: 46px;
+      height: 46px;
+      display: block;
+    }
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Decorative floating pastel background circles -->
+  <div class="bg-bubbles" aria-hidden="true">
+    <div class="bg-bubble" style="width:140px;height:140px;background:#FFD6E8;top:6%;left:5%;animation-delay:0s;"></div>
+    <div class="bg-bubble" style="width:180px;height:180px;background:#D6F2FF;bottom:8%;right:6%;animation-delay:2s;"></div>
+    <div class="bg-bubble" style="width:110px;height:110px;background:#FFF0B8;top:45%;right:12%;animation-delay:4s;"></div>
+    <div class="bg-bubble" style="width:95px;height:95px;background:#D8FCE6;bottom:22%;left:10%;animation-delay:6s;"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="hud-top">
+      <div class="brand-score">
+        <div class="stat-pill">
+          <span class="stat-label">SCORE</span>
+          <span class="stat-value" id="scoreVal">0</span>
+        </div>
+        <div class="stat-pill best">
+          <span class="stat-label">BEST</span>
+          <span class="stat-value" id="bestVal">0</span>
+        </div>
+        <div class="next-pill" title="Next Mochi">
+          <span class="stat-label">NEXT</span>
+          <canvas id="nextCanvas" class="next-canvas" width="64" height="64"></canvas>
+        </div>
+      </div>
+
+      <div class="icon-btns">
+        <button class="icon-btn" id="soundBtn" aria-label="Toggle Sound" title="Sound">🔊</button>
+        <button class="icon-btn" id="restartBtn" aria-label="Reset Game" title="Reset">↻</button>
+      </div>
+    </header>
+
+    <!-- Fever Gauge & Star Button -->
+    <div class="fever-row">
+      <div class="fever-track">
+        <div class="fever-fill" id="feverFill"></div>
+        <div class="fever-label">★ FEVER STAR</div>
+      </div>
+      <button class="fever-btn" id="feverBtn" disabled>★ FEVER STAR</button>
+    </div>
+
+    <!-- Main Glass Jar Stage -->
+    <main class="stage-wrap">
+      <div class="jar-frame" id="jarFrame">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- Start Overlay -->
+        <div class="overlay" id="startOverlay">
+          <h1 class="logo-title">MOCHI POP!</h1>
+          <div class="logo-sub">もちぽっぷ</div>
+
+          <!-- Zero-language visual guide -->
+          <div class="how-to-row" aria-label="Move, Drop, Merge">
+            <div class="how-card">
+              <div class="how-icon">👆↔️</div>
+            </div>
+            <div class="how-arrow">➜</div>
+            <div class="how-card">
+              <div class="how-icon">⬇️🍡</div>
+            </div>
+            <div class="how-arrow">➜</div>
+            <div class="how-card">
+              <div class="how-icon">✨👑</div>
+            </div>
+          </div>
+
+          <button class="primary-btn" id="playBtn">PLAY ▶</button>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div class="overlay hidden" id="gameOverOverlay">
+          <div class="modal-card">
+            <div class="new-best-badge" id="newBestBadge">★ NEW BEST! ★</div>
+            <div style="font-size:20px;font-weight:800;color:#4A3B5C;">FINISH! 🎉</div>
+
+            <div class="score-summary-row">
+              <div class="final-score-num" id="finalScoreVal">0</div>
+              <div class="final-best-sub" id="finalBestVal">BEST 0</div>
+            </div>
+
+            <div class="best-mochi-box">
+              <canvas id="bestMochiCanvas" width="92" height="92"></canvas>
+              <div style="text-align:left;">
+                <div class="stat-label">MAX MOCHI</div>
+                <div style="font-size:14px;font-weight:800;color:#4A3B5C;" id="maxMochiName">ミニ白もち</div>
+              </div>
+            </div>
+
+            <div class="modal-actions">
+              <button class="x-share-btn" id="xShareBtn" type="button">
+                <span>𝕏 でスコアをシェア</span>
+              </button>
+              <button class="primary-btn" id="playAgainBtn" style="padding:11px 26px;font-size:17px;">もう一回あそぶ ↻</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Evolution Bar & Copyright Credit -->
+    <footer class="footer-area">
+      <div class="evo-strip-wrap">
+        <canvas id="evoCanvas"></canvas>
+      </div>
+      <div class="copyright-bar">© 2026 ジェイ</div>
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * MOCHI POP! (もちぽっぷ)
+     * Copyright © 2026 ジェイ
+     * 60fps HTML5 Canvas physics drop-and-merge puzzle game with procedural
+     * kawaii mochi art, Fever Star mechanic, Web Audio API chimes, and X share.
+     * =========================================================================
+     */
+
+    // --- 1. GAME CONSTANTS & 10 MOCHI TIERS ---
+    const BOARD_W = 360;
+    const BOARD_H = 520;
+    const DANGER_Y = 92;
+    const SPAWN_Y = 44;
+    const GRAVITY = 1350;          // px/s^2
+    const SUB_STEPS = 8;           // High sub-step count prevents tunneling & jitter
+    const RESTITUTION = 0.22;      // Soft mochi bounce
+    const FRICTION = 0.985;        // Smooth damping
+    const DANGER_LIMIT = 2.5;      // Seconds above danger line before Game Over
+    const COMBO_WINDOW = 1.5;      // Seconds to chain combos
+    const FEVER_MAX = 100;         // Charge needed for Fever Star
+
+    // 10 distinct cute pastel mochi evolution stages
+    const TIERS = [
+      { id: 0, name: "ミニ白もち",     en: "Mini White Mochi",   r: 16, fill: "#FFFFFF", shade: "#D6CBE0", cheek: "#FF9EC4", pts: 2,   type: "white" },
+      { id: 1, name: "いちごもち",     en: "Berry Mochi",        r: 22, fill: "#FF85B3", shade: "#E35D92", cheek: "#FF4D88", pts: 6,   type: "berry" },
+      { id: 2, name: "まっちゃもち",   en: "Matcha Mochi",       r: 28, fill: "#8CE08A", shade: "#5AB85A", cheek: "#FF9AA2", pts: 12,  type: "matcha" },
+      { id: 3, name: "ゆずもち",       en: "Yuzu Mochi",         r: 34, fill: "#FFE156", shade: "#E0B91B", cheek: "#FF9F43", pts: 24,  type: "yuzu" },
+      { id: 4, name: "さくらもち",     en: "Sakura Mochi",       r: 41, fill: "#FFB3D1", shade: "#E082A8", cheek: "#FF6B9D", pts: 40,  type: "sakura" },
+      { id: 5, name: "ソーダもち",     en: "Soda Mochi",         r: 49, fill: "#75D8FF", shade: "#3EB2E3", cheek: "#FF99C8", pts: 65,  type: "soda" },
+      { id: 6, name: "もももち",       en: "Peach Mochi",        r: 58, fill: "#FFAA85", shade: "#E37D54", cheek: "#FF6B8B", pts: 100, type: "peach" },
+      { id: 7, name: "メロンもち",     en: "Melon Mochi",        r: 67, fill: "#A3F0B5", shade: "#5EC478", cheek: "#FF8FA3", pts: 150, type: "melon" },
+      { id: 8, name: "レインボー大福", en: "Rainbow Daifuku",    r: 77, fill: "#D4B3FF", shade: "#9E70E0", cheek: "#FF8CC6", pts: 220, type: "rainbow" },
+      { id: 9, name: "おうさまもち",   en: "King Mochi",         r: 88, fill: "#FFE26A", shade: "#E0A81E", cheek: "#FF6B9D", pts: 350, type: "king" }
+    ];
+
+    const FEVER_STAR_RADIUS = 25;
+
+    // --- 2. WEB AUDIO API SYNTHESIZER (No external audio files) ---
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        // Ascending pentatonic scale (C5 -> C7)
+        this.notes = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51, 1567.98, 1760.00, 2093.00];
+      }
+
+      unlock() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume();
+          }
+        } catch (e) {}
+      }
+
+      playDrop() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(210, now + 0.09);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.11);
+      }
+
+      playMerge(tier, combo) {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const idx = Math.min(this.notes.length - 1, tier + Math.max(0, combo - 1));
+        const freq = this.notes[idx];
+
+        const osc = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.03, now + 0.08);
+
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.22, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+
+        osc.connect(gain);
+        osc2.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc2.start(now);
+        osc.stop(now + 0.34);
+        osc2.stop(now + 0.34);
+      }
+
+      playFever() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const arp = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        arp.forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now + i * 0.055);
+          gain.gain.setValueAtTime(0.001, now + i * 0.055);
+          gain.gain.linearRampToValueAtTime(0.16, now + i * 0.055 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.25);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.055);
+          osc.stop(now + i * 0.055 + 0.27);
+        });
+      }
+
+      playGameOver() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const melody = [523.25, 493.88, 440.00, 392.00];
+        melody.forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, now + i * 0.14);
+          gain.gain.setValueAtTime(0.15, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.26);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.28);
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    // --- 3. PROCEDURAL KAWAII MOCHI RENDERER ---
+    function drawMochi(ctx, x, y, tierIndex, radius, options = {}) {
+      const {
+        angle = 0,
+        scaleX = 1,
+        scaleY = 1,
+        blinking = false,
+        happy = false,
+        nervous = false,
+        time = 0,
+        isFeverStar = false
+      } = options;
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.scale(scaleX, scaleY);
+
+      // Special Sparkling Rainbow Fever Star
+      if (isFeverStar) {
+        const hue = (time * 180) % 360;
+        const grad = ctx.createRadialGradient(-radius * 0.2, -radius * 0.2, 2, 0, 0, radius * 1.15);
+        grad.addColorStop(0, "#FFFFFF");
+        grad.addColorStop(0.45, `hsl(${hue}, 100%, 72%)`);
+        grad.addColorStop(1, `hsl(${(hue + 65) % 360}, 95%, 60%)`);
+
+        ctx.shadowColor = `hsla(${hue}, 100%, 65%, 0.75)`;
+        ctx.shadowBlur = 14;
+
+        ctx.beginPath();
+        const spikes = 5;
+        for (let i = 0; i < spikes * 2; i++) {
+          const r = i % 2 === 0 ? radius * 1.08 : radius * 0.56;
+          const a = (i * Math.PI) / spikes - Math.PI / 2;
+          const px = Math.cos(a) * r;
+          const py = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Star eyes & smile
+        ctx.fillStyle = "#4A3B5C";
+        ctx.beginPath();
+        ctx.arc(-radius * 0.22, -radius * 0.04, radius * 0.11, 0, Math.PI * 2);
+        ctx.arc(radius * 0.22, -radius * 0.04, radius * 0.11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(-radius * 0.25, -radius * 0.08, radius * 0.045, 0, Math.PI * 2);
+        ctx.arc(radius * 0.19, -radius * 0.08, radius * 0.045, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#4A3B5C";
+        ctx.lineWidth = Math.max(1.8, radius * 0.08);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(0, radius * 0.06, radius * 0.14, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+
+        ctx.restore();
+        return;
+      }
+
+      const t = TIERS[tierIndex];
+
+      // --- Main Mochi Body Fill ---
+      if (t.type === "rainbow") {
+        const hue = (time * 60) % 360;
+        const grad = ctx.createLinearGradient(-radius, -radius, radius, radius);
+        grad.addColorStop(0, `hsl(${hue}, 95%, 82%)`);
+        grad.addColorStop(0.5, `hsl(${(hue + 90) % 360}, 95%, 82%)`);
+        grad.addColorStop(1, `hsl(${(hue + 180) % 360}, 95%, 82%)`);
+        ctx.fillStyle = grad;
+      } else if (t.type === "king") {
+        const hue = (time * 90) % 360;
+        const grad = ctx.createRadialGradient(-radius * 0.25, -radius * 0.3, radius * 0.1, 0, 0, radius);
+        grad.addColorStop(0, "#FFFCE6");
+        grad.addColorStop(0.55, "#FFE169");
+        grad.addColorStop(1, `hsl(${hue}, 95%, 74%)`);
+        ctx.fillStyle = grad;
+      } else {
+        const grad = ctx.createRadialGradient(-radius * 0.28, -radius * 0.32, radius * 0.08, 0, 0, radius);
+        grad.addColorStop(0, "#FFFFFF");
+        grad.addColorStop(0.24, t.fill);
+        grad.addColorStop(1, t.fill);
+        ctx.fillStyle = grad;
+      }
+
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // --- Inner Patterns (Clipped to circle) ---
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.clip();
+
+      // Soft bottom 3D crescent shadow
+      ctx.beginPath();
+      ctx.arc(0, radius * 0.18, radius * 0.96, 0, Math.PI * 2);
+      ctx.lineWidth = radius * 0.16;
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.06)";
+      ctx.stroke();
+
+      // Sakura mochi leaf wrap at bottom
+      if (t.type === "sakura") {
+        ctx.fillStyle = "#6AD484";
+        ctx.beginPath();
+        ctx.ellipse(0, radius * 0.85, radius * 0.95, radius * 0.42, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (t.type === "soda") {
+        // Fizzy white bubbles inside soda mochi
+        ctx.fillStyle = "rgba(255, 255, 255, 0.48)";
+        ctx.beginPath();
+        ctx.arc(-radius * 0.55, radius * 0.35, radius * 0.1, 0, Math.PI * 2);
+        ctx.arc(radius * 0.58, -radius * 0.32, radius * 0.08, 0, Math.PI * 2);
+        ctx.arc(radius * 0.42, radius * 0.52, radius * 0.07, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (t.type === "melon") {
+        // Subtle melon stripes
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+        ctx.lineWidth = Math.max(2, radius * 0.05);
+        [-0.45, 0, 0.45].forEach((offset) => {
+          ctx.beginPath();
+          ctx.arc(offset * radius * 2.2, 0, radius * 1.1, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+      }
+      ctx.restore();
+
+      // Soft crisp outline
+      ctx.beginPath();
+      ctx.arc(0, 0, radius - 1, 0, Math.PI * 2);
+      ctx.lineWidth = Math.max(2, radius * 0.055);
+      ctx.strokeStyle = t.shade;
+      ctx.stroke();
+
+      // Glossy top-left mochi highlight
+      ctx.fillStyle = "rgba(255, 255, 255, 0.58)";
+      ctx.beginPath();
+      ctx.ellipse(-radius * 0.34, -radius * 0.42, radius * 0.22, radius * 0.12, -0.55, 0, Math.PI * 2);
+      ctx.fill();
+
+      // --- Cute Top Accessories (Colorblind-friendly silhouettes) ---
+      if (t.type === "berry") {
+        // Strawberry green calyx leaf
+        ctx.fillStyle = "#5AD67D";
+        ctx.beginPath();
+        ctx.ellipse(-radius * 0.16, -radius * 0.94, radius * 0.22, radius * 0.11, -0.3, 0, Math.PI * 2);
+        ctx.ellipse(radius * 0.16, -radius * 0.94, radius * 0.22, radius * 0.11, 0.3, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (t.type === "matcha") {
+        // Tiny tea sprout
+        ctx.fillStyle = "#48A84C";
+        ctx.beginPath();
+        ctx.ellipse(radius * 0.14, -radius * 0.98, radius * 0.2, radius * 0.1, -0.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (t.type === "yuzu") {
+        // Yuzu stem & leaf
+        ctx.fillStyle = "#58C468";
+        ctx.beginPath();
+        ctx.ellipse(radius * 0.18, -radius * 0.94, radius * 0.22, radius * 0.11, -0.4, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (t.type === "peach") {
+        // Cute peach cleft & leaf
+        ctx.fillStyle = "#69D180";
+        ctx.beginPath();
+        ctx.ellipse(radius * 0.22, -radius * 0.92, radius * 0.2, radius * 0.1, -0.45, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (t.type === "melon") {
+        // Cute T-shaped melon stem
+        ctx.strokeStyle = "#4CA864";
+        ctx.lineWidth = Math.max(2.5, radius * 0.07);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, -radius * 0.94);
+        ctx.lineTo(0, -radius * 1.12);
+        ctx.moveTo(-radius * 0.18, -radius * 1.12);
+        ctx.lineTo(radius * 0.18, -radius * 1.12);
+        ctx.stroke();
+      } else if (t.type === "rainbow") {
+        // Tiny twinkling star hairpin
+        ctx.fillStyle = "#FFD147";
+        ctx.beginPath();
+        ctx.arc(radius * 0.42, -radius * 0.72, radius * 0.14, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (t.type === "king") {
+        // Golden Crown on top of King Mochi
+        ctx.save();
+        ctx.translate(0, -radius * 0.88);
+        ctx.beginPath();
+        ctx.moveTo(-radius * 0.34, radius * 0.12);
+        ctx.lineTo(-radius * 0.4, -radius * 0.22);
+        ctx.lineTo(-radius * 0.15, -radius * 0.04);
+        ctx.lineTo(0, -radius * 0.32);
+        ctx.lineTo(radius * 0.15, -radius * 0.04);
+        ctx.lineTo(radius * 0.4, -radius * 0.22);
+        ctx.lineTo(radius * 0.34, radius * 0.12);
+        ctx.closePath();
+        ctx.fillStyle = "#FFD147";
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "#D98A16";
+        ctx.stroke();
+        ctx.fillStyle = "#FF5E9C";
+        ctx.beginPath();
+        ctx.arc(0, -radius * 0.03, radius * 0.08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // --- Expressive Kawaii Face ---
+      const eyeY = -radius * 0.04;
+      const eyeX = radius * 0.31;
+      const eyeR = Math.max(2.2, radius * 0.115);
+
+      // Rosy blush cheeks
+      ctx.fillStyle = t.cheek;
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath();
+      ctx.ellipse(-radius * 0.48, radius * 0.14, radius * 0.15, radius * 0.09, 0, 0, Math.PI * 2);
+      ctx.ellipse(radius * 0.48, radius * 0.14, radius * 0.15, radius * 0.09, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Eyes
+      ctx.strokeStyle = "#4A3B5C";
+      ctx.fillStyle = "#4A3B5C";
+      ctx.lineWidth = Math.max(1.8, radius * 0.065);
+      ctx.lineCap = "round";
+
+      if (happy) {
+        [-eyeX, eyeX].forEach((ex) => {
+          ctx.beginPath();
+          ctx.arc(ex, eyeY + eyeR * 0.3, eyeR * 1.15, Math.PI * 1.15, Math.PI * 1.85);
+          ctx.stroke();
+        });
+      } else if (blinking) {
+        [-eyeX, eyeX].forEach((ex) => {
+          ctx.beginPath();
+          ctx.moveTo(ex - eyeR, eyeY);
+          ctx.lineTo(ex + eyeR, eyeY);
+          ctx.stroke();
+        });
+      } else if (nervous) {
+        ctx.beginPath();
+        ctx.moveTo(-eyeX - eyeR, eyeY - eyeR * 0.7);
+        ctx.lineTo(-eyeX + eyeR * 0.6, eyeY);
+        ctx.lineTo(-eyeX - eyeR, eyeY + eyeR * 0.7);
+        ctx.moveTo(eyeX + eyeR, eyeY - eyeR * 0.7);
+        ctx.lineTo(eyeX - eyeR * 0.6, eyeY);
+        ctx.lineTo(eyeX + eyeR, eyeY + eyeR * 0.7);
+        ctx.stroke();
+      } else {
+        [-eyeX, eyeX].forEach((ex) => {
+          ctx.beginPath();
+          ctx.arc(ex, eyeY, eyeR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath();
+          ctx.arc(ex - eyeR * 0.32, eyeY - eyeR * 0.32, eyeR * 0.38, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#4A3B5C";
+        });
+      }
+
+      // Cute Mouth
+      ctx.strokeStyle = "#4A3B5C";
+      ctx.lineWidth = Math.max(1.6, radius * 0.055);
+      if (nervous) {
+        ctx.beginPath();
+        ctx.arc(0, radius * 0.22, radius * 0.12, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+      } else if (tierIndex >= 4 && tierIndex <= 8) {
+        // Cute "w" mochi smile
+        ctx.beginPath();
+        ctx.arc(-radius * 0.08, radius * 0.12, radius * 0.08, 0.1 * Math.PI, 0.95 * Math.PI);
+        ctx.arc(radius * 0.08, radius * 0.12, radius * 0.08, 0.05 * Math.PI, 0.9 * Math.PI);
+        ctx.stroke();
+      } else {
+        // Simple happy smile
+        ctx.beginPath();
+        ctx.arc(0, radius * 0.08, radius * 0.14, 0.18 * Math.PI, 0.82 * Math.PI);
+        ctx.stroke();
+      }
+
+      // Sweat drop when nervous near danger line
+      if (nervous) {
+        ctx.fillStyle = "#54C6FF";
+        ctx.beginPath();
+        ctx.moveTo(radius * 0.62, -radius * 0.52);
+        ctx.quadraticCurveTo(radius * 0.78, -radius * 0.26, radius * 0.62, -radius * 0.22);
+        ctx.quadraticCurveTo(radius * 0.46, -radius * 0.26, radius * 0.62, -radius * 0.52);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    // --- 4. GAME STATE & DOM ELEMENTS ---
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const nextCanvas = document.getElementById("nextCanvas");
+    const nextCtx = nextCanvas.getContext("2d");
+    const evoCanvas = document.getElementById("evoCanvas");
+    const evoCtx = evoCanvas.getContext("2d");
+    const bestMochiCanvas = document.getElementById("bestMochiCanvas");
+    const bestMochiCtx = bestMochiCanvas.getContext("2d");
+
+    const scoreEl = document.getElementById("scoreVal");
+    const bestEl = document.getElementById("bestVal");
+    const feverFillEl = document.getElementById("feverFill");
+    const feverBtn = document.getElementById("feverBtn");
+    const soundBtn = document.getElementById("soundBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const startOverlay = document.getElementById("startOverlay");
+    const gameOverOverlay = document.getElementById("gameOverOverlay");
+    const playBtn = document.getElementById("playBtn");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+    const xShareBtn = document.getElementById("xShareBtn");
+    const finalScoreVal = document.getElementById("finalScoreVal");
+    const finalBestVal = document.getElementById("finalBestVal");
+    const newBestBadge = document.getElementById("newBestBadge");
+    const maxMochiName = document.getElementById("maxMochiName");
+
+    let gameState = "start"; // "start" | "playing" | "gameover"
+    let bodies = [];
+    let particles = [];
+    let popups = [];
+    let nextId = 1;
+
+    let score = 0;
+    let bestScore = parseInt(localStorage.getItem("mochi_pop_best") || "0", 10);
+    let beatBestThisRun = false;
+    let maxTierUnlocked = 0;
+    let feverCharge = 0;
+
+    let currentTier = 0;
+    let nextTier = 0;
+    let holdingFeverStar = false;
+    let dropperX = BOARD_W / 2;
+    let canDrop = true;
+    let dropCooldown = 0;
+
+    let comboCount = 0;
+    let comboTimer = 0;
+    let dangerTimer = 0;
+    let shakeTime = 0;
+    let shakeMag = 0;
+    let elapsedTime = 0;
+
+    const keys = { left: false, right: false };
+
+    bestEl.textContent = bestScore;
+
+    function randomSpawnTier() {
+      // Only tiers 0..4 spawn as droppable pieces
+      const r = Math.random();
+      if (r < 0.30) return 0;
+      if (r < 0.56) return 1;
+      if (r < 0.78) return 2;
+      if (r < 0.92) return 3;
+      return 4;
+    }
+
+    function clampDropperX(x) {
+      const r = holdingFeverStar ? FEVER_STAR_RADIUS : TIERS[currentTier].r;
+      const pad = 6;
+      return Math.max(r + pad, Math.min(BOARD_W - r - pad, x));
+    }
+
+    function createBody(x, y, tier, isFeverStar = false) {
+      const r = isFeverStar ? FEVER_STAR_RADIUS : TIERS[tier].r;
+      return {
+        id: nextId++,
+        x,
+        y,
+        vx: 0,
+        vy: 0,
+        r,
+        mass: r * r,
+        tier,
+        isFeverStar,
+        angle: 0,
+        angVel: 0,
+        scaleX: 1,
+        scaleY: 1,
+        age: 0,
+        blinkTimer: 1.5 + Math.random() * 3.5,
+        isBlinking: false,
+        happyTimer: 0,
+        merging: false
+      };
+    }
+
+    function spawnParticles(x, y, color, count = 14, isRainbow = false) {
+      const palette = ["#FF7EB6", "#FFD147", "#7CE89A", "#6FD4FF", "#B983FF", "#FF9E7D"];
+      for (let i = 0; i < count; i++) {
+        const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const speed = 70 + Math.random() * 195;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(a) * speed,
+          vy: Math.sin(a) * speed - 40,
+          size: 4 + Math.random() * 6,
+          color: isRainbow ? palette[i % palette.length] : color,
+          life: 0.45 + Math.random() * 0.35,
+          maxLife: 0.8,
+          isStar: Math.random() < 0.48,
+          rot: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function spawnPopup(x, y, text, color = "#FF5E9C", size = 20) {
+      popups.push({
+        x,
+        y,
+        text,
+        color,
+        size,
+        life: 0.95,
+        maxLife: 0.95
+      });
+    }
+
+    function addScore(pts) {
+      score += pts;
+      scoreEl.textContent = score;
+      if (score > bestScore) {
+        bestScore = score;
+        beatBestThisRun = true;
+        bestEl.textContent = bestScore;
+        try {
+          localStorage.setItem("mochi_pop_best", String(bestScore));
+        } catch (e) {}
+      }
+    }
+
+    function addFever(amount) {
+      if (feverCharge >= FEVER_MAX) return;
+      feverCharge = Math.min(FEVER_MAX, feverCharge + amount);
+      updateFeverUI();
+    }
+
+    function updateFeverUI() {
+      const pct = Math.min(100, Math.round((feverCharge / FEVER_MAX) * 100));
+      feverFillEl.style.width = pct + "%";
+      if (feverCharge >= FEVER_MAX && !holdingFeverStar) {
+        feverBtn.disabled = false;
+        feverBtn.classList.add("ready");
+      } else {
+        feverBtn.disabled = true;
+        feverBtn.classList.remove("ready");
+      }
+    }
+
+    function activateFeverStar() {
+      if (gameState !== "playing" || feverCharge < FEVER_MAX || holdingFeverStar) return;
+      sfx.unlock();
+      sfx.playFever();
+      feverCharge = 0;
+      holdingFeverStar = true;
+      dropperX = clampDropperX(dropperX);
+      updateFeverUI();
+      spawnPopup(dropperX, SPAWN_Y + 26, "★ FEVER STAR!", "#FF9F1C", 18);
+    }
+
+    function renderNextPreview() {
+      nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+      drawMochi(nextCtx, 32, 34, nextTier, 20, { time: elapsedTime });
+    }
+
+    function renderEvoStrip() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = evoCanvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      evoCanvas.width = Math.round(rect.width * dpr);
+      evoCanvas.height = Math.round(rect.height * dpr);
+      evoCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      evoCtx.clearRect(0, 0, rect.width, rect.height);
+
+      const count = TIERS.length;
+      const step = rect.width / count;
+      const cy = rect.height / 2 + 1;
+
+      for (let i = 0; i < count; i++) {
+        const cx = step * i + step / 2;
+        const r = Math.min(11.5, 6.8 + i * 0.52);
+
+        if (i <= maxTierUnlocked) {
+          evoCtx.fillStyle = "rgba(255, 215, 102, 0.3)";
+          evoCtx.beginPath();
+          evoCtx.arc(cx, cy, r + 3.2, 0, Math.PI * 2);
+          evoCtx.fill();
+        }
+
+        drawMochi(evoCtx, cx, cy, i, r, { time: elapsedTime });
+
+        if (i < count - 1) {
+          evoCtx.fillStyle = "#C9BED6";
+          evoCtx.font = "bold 9px Fredoka, sans-serif";
+          evoCtx.textAlign = "center";
+          evoCtx.fillText("›", cx + step / 2, cy + 3);
+        }
+      }
+    }
+
+    function resetGame() {
+      bodies = [];
+      particles = [];
+      popups = [];
+      score = 0;
+      beatBestThisRun = false;
+      maxTierUnlocked = 0;
+      feverCharge = 0;
+      holdingFeverStar = false;
+      comboCount = 0;
+      comboTimer = 0;
+      dangerTimer = 0;
+      shakeTime = 0;
+      canDrop = true;
+      dropCooldown = 0;
+
+      currentTier = randomSpawnTier();
+      nextTier = randomSpawnTier();
+      dropperX = BOARD_W / 2;
+
+      scoreEl.textContent = "0";
+      updateFeverUI();
+      renderNextPreview();
+      renderEvoStrip();
+
+      gameState = "playing";
+      startOverlay.classList.add("hidden");
+      gameOverOverlay.classList.add("hidden");
+    }
+
+    function triggerGameOver() {
+      gameState = "gameover";
+      sfx.playGameOver();
+      finalScoreVal.textContent = score;
+      finalBestVal.textContent = `BEST ${bestScore}`;
+      maxMochiName.textContent = TIERS[maxTierUnlocked].name;
+
+      if (beatBestThisRun && score > 0) {
+        newBestBadge.classList.add("show");
+      } else {
+        newBestBadge.classList.remove("show");
+      }
+
+      bestMochiCtx.clearRect(0, 0, bestMochiCanvas.width, bestMochiCanvas.height);
+      drawMochi(bestMochiCtx, 46, 50, maxTierUnlocked, 28, { happy: true, time: elapsedTime });
+
+      gameOverOverlay.classList.remove("hidden");
+    }
+
+    function shareScoreToX() {
+      const mochiLabel = TIERS[maxTierUnlocked].name;
+      let text = `「MOCHI POP!（もちぽっぷ）」でスコア ${score}点（ベスト ${bestScore}点）を出しました！🍡✨\n最大もち：${mochiLabel}\n#MOCHIPOP #もちぽっぷ #個人開発`;
+
+      // Automatically append live URL when hosted on http/https
+      if (window.location && (window.location.protocol === "http:" || window.location.protocol === "https:")) {
+        text += `\n👇ここから無料で遊べます！\n${window.location.href}`;
+      }
+
+      const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+      window.open(shareUrl, "_blank", "noopener,noreferrer");
+    }
+
+    function dropCurrentMochi() {
+      if (gameState !== "playing" || !canDrop) return;
+      sfx.unlock();
+      sfx.playDrop();
+
+      const x = clampDropperX(dropperX);
+      const b = createBody(x, SPAWN_Y, holdingFeverStar ? 0 : currentTier, holdingFeverStar);
+      b.vx = (Math.random() - 0.5) * 6;
+      b.scaleX = 0.88;
+      b.scaleY = 1.14;
+      bodies.push(b);
+
+      if (holdingFeverStar) {
+        holdingFeverStar = false;
+        updateFeverUI();
+      } else {
+        currentTier = nextTier;
+        nextTier = randomSpawnTier();
+        renderNextPreview();
+      }
+
+      canDrop = false;
+      dropCooldown = 0.42;
+      dropperX = clampDropperX(dropperX);
+    }
+
+    // --- 5. PHYSICS & MERGE ENGINE (8 Sub-steps) ---
+    function handleMerge(a, b) {
+      if (a.merging || b.merging) return;
+      a.merging = true;
+      b.merging = true;
+
+      const mx = (a.x + b.x) / 2;
+      const my = (a.y + b.y) / 2;
+
+      comboCount = comboTimer > 0 ? comboCount + 1 : 1;
+      comboTimer = COMBO_WINDOW;
+
+      const isStarMerge = a.isFeverStar || b.isFeverStar;
+      const baseTier = isStarMerge ? (a.isFeverStar ? b.tier : a.tier) : a.tier;
+
+      // Two King Mochis (or Star + King Mochi) => Mega Celebration Burst!
+      if (baseTier === TIERS.length - 1) {
+        const bonus = (1000 + (isStarMerge ? 200 : 0)) * comboCount;
+        addScore(bonus);
+        sfx.playFever();
+        spawnParticles(mx, my, "#FFD147", 42, true);
+        spawnPopup(mx, my - 10, `👑 +${bonus}!`, "#FF5E9C", 26);
+        shakeTime = 0.25;
+        shakeMag = 6;
+        return;
+      }
+
+      const newTier = baseTier + 1;
+      if (newTier > maxTierUnlocked) {
+        maxTierUnlocked = newTier;
+        renderEvoStrip();
+      }
+
+      const merged = createBody(mx, my, newTier, false);
+      merged.vx = (a.vx + b.vx) * 0.35;
+      merged.vy = Math.min(-60, (a.vy + b.vy) * 0.35 - 50);
+      merged.scaleX = 1.28;
+      merged.scaleY = 0.76;
+      merged.happyTimer = 1.1;
+      merged.age = 0.4;
+      bodies.push(merged);
+
+      const starBonus = isStarMerge ? 50 : 0;
+      const pts = (TIERS[newTier].pts + starBonus) * comboCount;
+      addScore(pts);
+      addFever(8 + newTier * 3);
+
+      if (isStarMerge) sfx.playFever();
+      else sfx.playMerge(newTier, comboCount);
+
+      spawnParticles(mx, my, TIERS[newTier].fill, isStarMerge ? 32 : 12 + newTier * 2, isStarMerge || newTier >= 8);
+      spawnPopup(mx, my - merged.r * 0.5, `+${pts}`, TIERS[newTier].shade, 17 + Math.min(8, newTier));
+
+      if (comboCount >= 2) {
+        spawnPopup(mx, my - merged.r * 0.5 - 24, `COMBO x${comboCount}!`, "#FF5E9C", 18);
+      }
+
+      if (newTier >= 5 || isStarMerge) {
+        shakeTime = 0.15;
+        shakeMag = Math.min(5, Math.max(3, newTier - 3));
+      }
+    }
+
+    function stepPhysics(dt) {
+      const subDt = dt / SUB_STEPS;
+      const toMerge = [];
+
+      for (let s = 0; s < SUB_STEPS; s++) {
+        for (let i = 0; i < bodies.length; i++) {
+          const b = bodies[i];
+          if (b.merging) continue;
+
+          b.vy += GRAVITY * subDt;
+          b.x += b.vx * subDt;
+          b.y += b.vy * subDt;
+          b.angle += b.angVel * subDt;
+
+          // Wall collisions
+          if (b.x - b.r < 0) {
+            b.x = b.r;
+            b.vx = Math.abs(b.vx) * RESTITUTION;
+            b.angVel *= 0.9;
+          } else if (b.x + b.r > BOARD_W) {
+            b.x = BOARD_W - b.r;
+            b.vx = -Math.abs(b.vx) * RESTITUTION;
+            b.angVel *= 0.9;
+          }
+
+          // Floor collision
+          if (b.y + b.r > BOARD_H) {
+            if (b.vy > 180) {
+              b.scaleX = 1.14;
+              b.scaleY = 0.88;
+            }
+            b.y = BOARD_H - b.r;
+            b.vy = -Math.abs(b.vy) * RESTITUTION;
+            b.vx *= 0.94;
+            b.angVel = b.vx / b.r;
+          }
+        }
+
+        // Circle-circle collisions
+        for (let i = 0; i < bodies.length; i++) {
+          const a = bodies[i];
+          if (a.merging) continue;
+
+          for (let j = i + 1; j < bodies.length; j++) {
+            const b = bodies[j];
+            if (b.merging) continue;
+
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const minDist = a.r + b.r;
+            const distSq = dx * dx + dy * dy;
+
+            if (distSq < minDist * minDist) {
+              const canMerge =
+                (a.isFeverStar && !b.isFeverStar) ||
+                (!a.isFeverStar && b.isFeverStar) ||
+                (!a.isFeverStar && !b.isFeverStar && a.tier === b.tier);
+
+              if (canMerge) {
+                toMerge.push([a, b]);
+                a.merging = true;
+                b.merging = true;
+                continue;
+              }
+
+              const dist = Math.sqrt(distSq) || 0.0001;
+              const nx = dx / dist;
+              const ny = dy / dist;
+              const overlap = minDist - dist;
+
+              const invMassA = 1 / a.mass;
+              const invMassB = 1 / b.mass;
+              const invSum = invMassA + invMassB;
+              const corr = overlap * 0.85;
+
+              a.x -= nx * corr * (invMassA / invSum);
+              a.y -= ny * corr * (invMassA / invSum);
+              b.x += nx * corr * (invMassB / invSum);
+              b.y += ny * corr * (invMassB / invSum);
+
+              const rvx = b.vx - a.vx;
+              const rvy = b.vy - a.vy;
+              const velAlongNormal = rvx * nx + rvy * ny;
+
+              if (velAlongNormal < 0) {
+                const jImp = -(1 + RESTITUTION) * velAlongNormal / invSum;
+                const ix = jImp * nx;
+                const iy = jImp * ny;
+                a.vx -= ix * invMassA;
+                a.vy -= iy * invMassA;
+                b.vx += ix * invMassB;
+                b.vy += iy * invMassB;
+
+                const tx = -ny;
+                const ty = nx;
+                const vt = rvx * tx + rvy * ty;
+                const ft = -vt * 0.14 / invSum;
+                a.vx -= ft * tx * invMassA;
+                a.vy -= ft * ty * invMassA;
+                b.vx += ft * tx * invMassB;
+                b.vy += ft * ty * invMassB;
+
+                a.angVel += (vt * 0.015) / a.r;
+                b.angVel -= (vt * 0.015) / b.r;
+              }
+            }
+          }
+        }
+      }
+
+      if (toMerge.length > 0) {
+        toMerge.forEach(([a, b]) => {
+          a.merging = false;
+          b.merging = false;
+          handleMerge(a, b);
+        });
+        bodies = bodies.filter((b) => !b.merging);
+      }
+
+      // Per-frame animation, damping & danger check
+      let anyInDanger = false;
+      for (const b of bodies) {
+        b.age += dt;
+        b.vx *= FRICTION;
+        b.angVel *= 0.96;
+
+        b.scaleX += (1 - b.scaleX) * Math.min(1, dt * 14);
+        b.scaleY += (1 - b.scaleY) * Math.min(1, dt * 14);
+
+        if (b.happyTimer > 0) b.happyTimer -= dt;
+
+        b.blinkTimer -= dt;
+        if (b.blinkTimer <= 0) {
+          b.isBlinking = !b.isBlinking;
+          b.blinkTimer = b.isBlinking ? 0.12 : 2.0 + Math.random() * 3.5;
+        }
+
+        if (b.age > 0.85 && b.y - b.r < DANGER_Y) {
+          anyInDanger = true;
+        }
+      }
+
+      if (anyInDanger) {
+        dangerTimer += dt;
+        if (dangerTimer >= DANGER_LIMIT) {
+          triggerGameOver();
+        }
+      } else {
+        dangerTimer = Math.max(0, dangerTimer - dt * 2.5);
+      }
+    }
+
+    // --- 6. MAIN RENDER & LOOP ---
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      renderEvoStrip();
+    }
+
+    function update(dt) {
+      elapsedTime += dt;
+      if (gameState !== "playing") return;
+
+      const moveSpeed = 280;
+      if (keys.left) dropperX = clampDropperX(dropperX - moveSpeed * dt);
+      if (keys.right) dropperX = clampDropperX(dropperX + moveSpeed * dt);
+
+      if (!canDrop) {
+        dropCooldown -= dt;
+        if (dropCooldown <= 0) canDrop = true;
+      }
+
+      if (comboTimer > 0) {
+        comboTimer -= dt;
+        if (comboTimer <= 0) comboCount = 0;
+      }
+
+      if (shakeTime > 0) shakeTime -= dt;
+
+      stepPhysics(dt);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.vy += 420 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rot += 5 * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const pop = popups[i];
+        pop.y -= 42 * dt;
+        pop.life -= dt;
+        if (pop.life <= 0) popups.splice(i, 1);
+      }
+    }
+
+    function draw() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const scaleX = w / BOARD_W;
+      const scaleY = h / BOARD_H;
+
+      ctx.save();
+      ctx.scale(scaleX, scaleY);
+      ctx.clearRect(0, 0, BOARD_W, BOARD_H);
+
+      if (shakeTime > 0) {
+        const sx = (Math.random() - 0.5) * shakeMag * 2;
+        const sy = (Math.random() - 0.5) * shakeMag * 2;
+        ctx.translate(sx, sy);
+      }
+
+      // Danger line
+      const dangerRatio = Math.min(1, dangerTimer / DANGER_LIMIT);
+      ctx.save();
+      ctx.setLineDash([7, 7]);
+      ctx.lineWidth = dangerRatio > 0 ? 3 : 2;
+      ctx.strokeStyle = dangerRatio > 0
+        ? `rgba(255, 77, 109, ${0.55 + Math.sin(elapsedTime * 16) * 0.4})`
+        : "rgba(255, 117, 143, 0.35)";
+      ctx.beginPath();
+      ctx.moveTo(12, DANGER_Y);
+      ctx.lineTo(BOARD_W - 12, DANGER_Y);
+      ctx.stroke();
+      ctx.restore();
+
+      // Pulsing danger countdown ring
+      if (dangerRatio > 0.05) {
+        ctx.save();
+        ctx.translate(BOARD_W - 28, DANGER_Y - 22);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+        ctx.beginPath();
+        ctx.arc(0, 0, 15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#FF4D6D";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(0, 0, 12, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - dangerRatio));
+        ctx.stroke();
+        ctx.fillStyle = "#FF4D6D";
+        ctx.font = "bold 12px Fredoka, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("!", 0, 1);
+        ctx.restore();
+      }
+
+      // Drop guide line & held mochi
+      if (gameState === "playing" && canDrop) {
+        ctx.save();
+        ctx.setLineDash([5, 6]);
+        ctx.strokeStyle = holdingFeverStar ? "rgba(255, 176, 46, 0.65)" : "rgba(133, 115, 156, 0.28)";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(dropperX, SPAWN_Y);
+        ctx.lineTo(dropperX, BOARD_H - 8);
+        ctx.stroke();
+        ctx.restore();
+
+        const r = holdingFeverStar ? FEVER_STAR_RADIUS : TIERS[currentTier].r;
+        drawMochi(ctx, dropperX, SPAWN_Y, currentTier, r, {
+          time: elapsedTime,
+          isFeverStar: holdingFeverStar
+        });
+      }
+
+      // Physics bodies
+      for (const b of bodies) {
+        const isNervous = b.age > 0.85 && b.y - b.r < DANGER_Y + 26;
+        drawMochi(ctx, b.x, b.y, b.tier, b.r, {
+          angle: b.angle,
+          scaleX: b.scaleX,
+          scaleY: b.scaleY,
+          blinking: b.isBlinking,
+          happy: b.happyTimer > 0,
+          nervous: isNervous,
+          time: elapsedTime,
+          isFeverStar: b.isFeverStar
+        });
+      }
+
+      // Confetti particles
+      for (const p of particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        if (p.isStar) {
+          ctx.beginPath();
+          for (let i = 0; i < 8; i++) {
+            const rad = i % 2 === 0 ? p.size : p.size * 0.45;
+            const a = (i * Math.PI) / 4;
+            if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          }
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Floating score popups
+      for (const pop of popups) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
+        ctx.font = `700 ${pop.size}px Fredoka, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.strokeText(pop.text, pop.x, pop.y);
+        ctx.fillStyle = pop.color;
+        ctx.fillText(pop.text, pop.x, pop.y);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    let lastTime = 0;
+    function gameLoop(ts) {
+      if (!lastTime) lastTime = ts;
+      const dt = Math.min(0.033, (ts - lastTime) / 1000);
+      lastTime = ts;
+
+      update(dt);
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    // --- 7. INPUT HANDLERS (Mouse, Touch & Keyboard) ---
+    function clientXToBoardX(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      return ((clientX - rect.left) / rect.width) * BOARD_W;
+    }
+
+    canvas.addEventListener("mousemove", (e) => {
+      if (gameState !== "playing") return;
+      dropperX = clampDropperX(clientXToBoardX(e.clientX));
+    });
+
+    canvas.addEventListener("mousedown", (e) => {
+      if (gameState !== "playing") return;
+      dropperX = clampDropperX(clientXToBoardX(e.clientX));
+      dropCurrentMochi();
+    });
+
+    let isTouching = false;
+    canvas.addEventListener("touchstart", (e) => {
+      if (gameState !== "playing") return;
+      e.preventDefault();
+      sfx.unlock();
+      isTouching = true;
+      dropperX = clampDropperX(clientXToBoardX(e.touches[0].clientX));
+    }, { passive: false });
+
+    canvas.addEventListener("touchmove", (e) => {
+      if (!isTouching || gameState !== "playing") return;
+      e.preventDefault();
+      dropperX = clampDropperX(clientXToBoardX(e.touches[0].clientX));
+    }, { passive: false });
+
+    canvas.addEventListener("touchend", (e) => {
+      if (!isTouching || gameState !== "playing") return;
+      e.preventDefault();
+      isTouching = false;
+      dropCurrentMochi();
+    }, { passive: false });
+
+    window.addEventListener("keydown", (e) => {
+      if (gameState !== "playing") return;
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
+      if (e.key === " " || e.key === "ArrowDown") {
+        e.preventDefault();
+        dropCurrentMochi();
+      }
+      if (e.key === "f" || e.key === "F") {
+        activateFeverStar();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
+    });
+
+    // UI Buttons
+    playBtn.addEventListener("click", () => {
+      sfx.unlock();
+      resetGame();
+    });
+
+    playAgainBtn.addEventListener("click", () => {
+      sfx.unlock();
+      resetGame();
+    });
+
+    restartBtn.addEventListener("click", () => {
+      sfx.unlock();
+      resetGame();
+    });
+
+    feverBtn.addEventListener("click", activateFeverStar);
+    xShareBtn.addEventListener("click", shareScoreToX);
+
+    soundBtn.addEventListener("click", () => {
+      sfx.muted = !sfx.muted;
+      soundBtn.textContent = sfx.muted ? "🔇" : "🔊";
+      if (!sfx.muted) sfx.unlock();
+    });
+
+    window.addEventListener("resize", resizeCanvas);
+
+    // Start animation loop on window load
+    window.onload = function () {
+      resizeCanvas();
+      renderNextPreview();
+      renderEvoStrip();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
